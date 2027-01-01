@@ -4,7 +4,7 @@ name: DSE Scanner
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "30 9 * * 0-4"
 
 permissions:
   contents: read
@@ -12,16 +12,26 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Run DSE API test
+      - name: Run DSE Screening Engine
         run: python scanner.py
+
+      - name: Save screening reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dse-screening-report
+          path: |
+            report.json
+            report.md
+          if-no-files-found: warn
